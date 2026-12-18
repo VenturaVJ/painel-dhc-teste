@@ -65,8 +65,34 @@
  display:none!important;cursor:not-allowed!important;
 }
 </style>
+<style>
+[hidden]{display:none!important}
+.teste-auth{margin:16px auto;padding:18px 20px;max-width:700px;border:1px solid var(--line);border-radius:10px}
+.teste-auth h1{margin:0;color:var(--navy);font-size:22px}
+.teste-auth p{margin:8px 0}
+.teste-auth fieldset{display:grid;gap:7px;border:0;padding:0;margin:12px 0}
+.teste-auth input{border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}
+.teste-auth button{justify-self:start;padding:8px 14px;border:1px solid var(--blue);border-radius:7px;background:var(--blue);color:#fff;font:inherit;cursor:pointer}
+#teste-itsm{padding:0 12px}
+</style>
 </head>
-<body><main>
+<body>
+<section class="teste-auth" aria-labelledby="teste-login-titulo">
+  <h1 id="teste-login-titulo">Painel Gestão DHC | Teste de login</h1>
+  <p>GitHub Pages · autenticação Firebase · dados fictícios</p>
+  <form id="teste-login" autocomplete="on">
+    <fieldset disabled>
+      <label for="teste-email">E-mail</label>
+      <input id="teste-email" type="email" autocomplete="username" required>
+      <label for="teste-senha">Senha</label>
+      <input id="teste-senha" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </fieldset>
+  </form>
+  <button type="button" id="teste-sair" hidden>Sair</button>
+  <p id="teste-login-status" role="status">Carregando Firebase… Se a mensagem permanecer, o navegador não conseguiu carregar o serviço.</p>
+</section>
+<main id="teste-itsm" hidden>
 <div class="header"><div><h1>Painel Gestão DHC | Teste do ITSM</h1><p>Dados fictícios para validar a publicação no GitHub Pages.</p></div></div>
 <div class="stats" role="group" aria-label="Filtrar chamados pelos cards">
   <button type="button" class="stat" data-card="" aria-pressed="true" aria-controls="dhc-graficos-v5 tabela-itsm" title="Mostrar todos os chamados dos filtros da tabela"><span class="k" id="k-total-label">ITSM (abertos)</span><span class="v" id="k-total">0</span></button>
@@ -79,7 +105,7 @@
 <div class="toolbar"><label for="busca">Pesquisar</label><input id="busca" type="search" placeholder="RITM, STRY, DMND, PRJ, descrição, grupo ou ação"><label for="estado">Status</label><select id="estado"><option value="">Abertos</option></select><label for="fase">Grupo</label><select id="fase"><option value="">Todas</option></select><label for="coordenadoria">Coordenadoria</label><select id="coordenadoria"><option value="">Todas</option></select><label><input type="checkbox" id="so-flag"> Apenas sinalizados</label><button id="limpar" type="button">Limpar filtros</button><button id="reset-ordem" type="button" disabled>↺ Ordem de origem</button></div>
 <div class="meta"><span id="contagem">Aguardando dados...</span><span id="auth-status">Permissões em verificação...</span><span id="ordem-status">Ordem de origem</span></div>
 <div class="scroll"><table id="tabela-itsm"><thead><tr><th aria-label="Reordenar">⠿</th><th>Número</th><th>Descrição resumida</th><th>Status ITSM</th><th>Tipo</th><th>Grupo</th><th>Atribuição a</th><th>Prazo</th><th>Ação</th><th>Coordenadoria</th><th>Sprint</th><th>Aberto em</th><th>Abertura original</th><th>Conclusão</th><th>Aberto por</th><th>Ações</th></tr></thead><tbody id="linhas"></tbody></table></div>
-<div class="hint">Esta demonstração usa chamados fictícios e funciona sem login.</div>
+<div class="hint">Demonstração com chamados fictícios para verificar login e publicação.</div>
 <div style="margin:8px 0"><button id="itsm-importar-privado" hidden type="button">Importar nomes e atribuições ITSM (admin)</button><input id="itsm-arquivo-privado" hidden type="file" accept=".json,application/json"><span id="itsm-import-status" role="status"></span></div><div id="mensagem" class="warning" style="display:none" role="alert"></div>
 </main>
 <div class="modal-overlay" id="modal-ficha" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="modal-card"><div class="modal-head"><h2 id="titulo-modal">Editar ITSM</h2><button class="close" type="button" id="fechar" title="Fechar">×</button></div><div class="modal-body"><label for="ed-acao">Ação</label><textarea id="ed-acao" maxlength="250"></textarea><label for="ed-coord">Coordenadoria</label><input id="ed-coord" maxlength="250"><label for="ed-conclusao">Conclusão manual histórica (não exibida na tabela)</label><textarea id="ed-conclusao" maxlength="250"></textarea><label for="ed-sprint">Sprint</label><input id="ed-sprint" maxlength="250"><div id="status-salvar" class="status" role="status"></div></div><div class="modal-actions"><button type="button" class="btn" id="cancelar">Cancelar</button><button type="button" class="save" id="salvar">Salvar no Firebase</button></div></div></div>
@@ -235,4 +261,80 @@ iniciar();
 </script>
 <script id="dhc-ouvir-nomes-v6">dhcOuvirNomesV6(()=>render());</script>
 <!-- DHC_NOMES_PRIVADOS_BANDEIRA_UNICA_V6 -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+  initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+const form = document.getElementById('teste-login');
+const campos = form.querySelector('fieldset');
+const email = document.getElementById('teste-email');
+const senha = document.getElementById('teste-senha');
+const sair = document.getElementById('teste-sair');
+const status = document.getElementById('teste-login-status');
+const ITSM = document.getElementById('teste-itsm');
+const hospedagemCerta = location.origin === 'https://venturavj.github.io'
+  && location.pathname.replace(/\/$/, '').replace(/\/index\.html$/, '') === '/painel-dhc-teste';
+
+const mensagens = {
+  'auth/invalid-credential': 'E-mail ou senha não reconhecidos pelo Firebase.',
+  'auth/user-disabled': 'A conta está desativada no Firebase.',
+  'auth/unauthorized-domain': 'O Firebase recusou este endereço. Confira os domínios autorizados.',
+  'auth/app-not-authorized': 'A configuração do Firebase não autorizou este endereço.',
+  'auth/network-request-failed': 'Falha de conexão ao Firebase. Tente novamente.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde antes de tentar novamente.'
+};
+
+if (hospedagemCerta) {
+  const auth = initializeAuth(initializeApp({
+    apiKey: "AIzaSyAq4hervUzZz9CkBUp6bZ6l4YW1UgnsXIQ",
+    authDomain: "painel-dhc.firebaseapp.com",
+    projectId: "painel-dhc",
+    storageBucket: "painel-dhc.firebasestorage.app",
+    messagingSenderId: "1058266718412",
+    appId: "1:1058266718412:web:6c98c2f99f26cad9dd6269"
+  }), {
+    persistence: inMemoryPersistence
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    campos.disabled = true;
+    status.textContent = 'Validando a conta no Firebase…';
+    try {
+      await signInWithEmailAndPassword(auth, email.value.trim(), senha.value);
+      form.reset();
+      form.hidden = true;
+      sair.hidden = false;
+      ITSM.hidden = false;
+      status.textContent = 'Login confirmado pelo Firebase. A tela abaixo usa chamados fictícios.';
+      sair.focus();
+    } catch (erro) {
+      status.textContent = mensagens[erro.code] || 'Falha no teste de login (' + (erro.code || 'erro desconhecido') + ').';
+    } finally {
+      senha.value = '';
+      campos.disabled = false;
+    }
+  });
+  sair.addEventListener('click', async () => {
+    sair.disabled = true;
+    try {
+      await signOut(auth);
+      ITSM.hidden = true;
+      sair.hidden = true;
+      form.hidden = false;
+      status.textContent = 'Sessão de teste encerrada.';
+      email.focus();
+    } catch {
+      status.textContent = 'Falha ao encerrar a sessão. Tente novamente.';
+    } finally {
+      sair.disabled = false;
+    }
+  });
+  campos.disabled = false;
+  status.textContent = 'Use a mesma conta do Painel Gestão DHC.';
+} else {
+  status.textContent = 'Abra o endereço do teste no GitHub Pages para habilitar o formulário.';
+}
+</script>
 </body></html>
