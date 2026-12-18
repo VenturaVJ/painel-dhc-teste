@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Gestão DHC | Teste do ITSM</title>
+<!-- DHC_PILAR_V5_GRAFICOS_SINAIS_ABERTO_POR -->
+<style>
+:root{--blue:#005ca8;--navy:#00365f;--line:#dae4ef;--light:#f3f7fc;--text:#213147;--orange:#f97316}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;color:var(--text);font-family:'Open Sans',Arial,sans-serif;font-size:13px}main{padding:1px 0 16px}
+.header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:10px 0 18px;flex-wrap:wrap}.header h1{font-size:22px;margin:0;color:var(--navy)}.header p{margin:5px 0 0;color:#64748b;font-size:12px}.external{font-weight:700;color:var(--blue);text-decoration:none;white-space:nowrap}.links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 15px}.stat{padding:16px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px #063c7510}.stat .k{font-size:12px;color:#64748b;font-weight:700}.stat .v{font-size:26px;color:var(--blue);font-weight:800;margin-top:4px}.stat.attention .v{color:var(--orange)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;background:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}.toolbar label{font-size:12px;font-weight:700;color:#526477}.toolbar input,.toolbar select{border:1px solid #bdcbdb;border-radius:7px;padding:9px;background:white;min-width:125px;font:inherit}.toolbar input[type=search]{flex:1;min-width:215px}.toolbar input[type=checkbox]{min-width:0}.toolbar button,.btn{padding:8px 11px;border:1px solid #c2d0e1;border-radius:7px;background:white;color:var(--navy);font-weight:700;font-family:inherit;cursor:pointer}.toolbar button:disabled{opacity:.5;cursor:not-allowed}.toolbar button:hover:not(:disabled){background:#eaf4ff}.meta{font-size:11px;color:#68788d;margin:4px 0 10px;display:flex;gap:20px;flex-wrap:wrap}
+.scroll{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:white}table{border-collapse:collapse;min-width:2110px;width:100%;font-size:12px}.desc{min-width:300px;max-width:470px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}thead th{background:var(--blue);color:white;text-align:left;padding:12px 10px;white-space:nowrap;font-weight:700}tbody td{border-bottom:1px solid #e9edf3;padding:10px 9px;vertical-align:top}tbody tr:nth-child(2n){background:#f9fbfd}tbody tr:hover{background:#ecf6fe}tbody tr.moving{opacity:.45}tbody tr.drop-target{outline:2px solid var(--blue);outline-offset:-2px}td.number{font-weight:800;color:var(--blue);white-space:nowrap}.chip{display:inline-block;background:#e8f2fe;color:var(--navy);border-radius:15px;font-weight:700;font-size:10px;padding:4px 8px}/* DHC_ITSM_STATUS_V4: as cores são somente visuais, o texto vem do ServiceNow. */
+.status-pill{display:inline-block;padding:4px 8px;border-radius:12px;font-weight:700;font-size:10px;max-width:180px;white-space:normal;line-height:1.4;background:#edf2f7;color:#475569}
+.status-pill.em-execucao{background:#e0f2fe;color:#075985}.status-pill.em-validacao{background:#e4f9ef;color:#166534}
+.status-pill.em-analise{background:#fff7e6;color:#92400e}.status-pill.encerrado{background:#e7eaf0;color:#334155}
+.chip.project{background:#f1e8ff;color:#6d28d9}.muted{color:#8290a4}.act{max-width:190px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}/* Lápis + bandeirinha espelhados das tabelas históricas. */
+.dhc-acoes-v5{display:flex;gap:4px;justify-content:center;align-items:center;white-space:nowrap}
+/* Mesma geometria, bordas e cores dos botoes ja aprovados de Demandas/Incidentes. */
+.dhc-acoes-v5 .edit-btn,.dhc-acoes-v5 .flag-btn{min-width:28px;height:24px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;line-height:1;font-family:inherit;box-shadow:none}
+.dhc-acoes-v5 .edit-btn{background:#fff;color:#005ca8;border:1px solid #005ca8}
+.dhc-acoes-v5 .edit-btn:hover{background:#e8f2fe}
+.dhc-acoes-v5 .flag-btn{background:#fff;color:#f97316;border:1px solid #f97316;margin-left:4px}
+.dhc-acoes-v5 .flag-btn.on,.dhc-acoes-v5 .flag-btn:hover{background:#fff7ed;color:#ea580c;border-color:#f97316}
+.dhc-acoes-v5 .flag-btn:disabled{display:none!important}
+.dhc-acoes-v5 .edit-btn:disabled{background:#fff;color:#aaa;border-color:#ccc;opacity:1}
+.dhc-graficos-v5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.dhc-grafico-v5{border:1px solid #dae4ef;border-radius:10px;background:#fff;padding:15px;min-width:0}
+.dhc-grafico-v5 h3{font-size:13px;color:#00365f;margin:0 0 12px;font-weight:800}
+.dhc-grafico-v5 .dhc-bar-v5{display:grid;grid-template-columns:minmax(95px,42%) 1fr 28px;align-items:center;gap:7px;margin:8px 0;font-size:10px}
+.dhc-grafico-v5 .dhc-bar-v5 .dhc-bar-track{height:10px;background:#eaf1f8;border-radius:8px;overflow:hidden}
+.dhc-grafico-v5 .dhc-bar-v5 .dhc-bar-fill{height:100%;background:#3490ce;border-radius:8px;min-width:0}
+.dhc-grafico-v5 .dhc-bar-v5 strong{font-variant-numeric:tabular-nums;text-align:right}
+.dhc-grafico-v5 .dhc-sem-dados{color:#6b7280;font-size:11px}
+.dhc-grafico-v5 .dhc-mini-legenda{font-size:10px;color:#64748b;margin-top:10px}
+.stats .stat{font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .2s,background .2s}
+.stats .stat > span{display:block}
+.stats .stat:hover{border-color:var(--blue)}
+.stats .stat[aria-pressed="true"]{border-color:var(--blue);background:#eef6fd;box-shadow:inset 0 0 0 1px var(--blue)}
+.stats .stat:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.toolbar select{max-width:100%}
+.stat .grupos-prodesp{display:block;color:#64748b;font-size:11px;line-height:1.4}
+.dhc-grafico-v5 .dhc-bar-v5>span:first-child{overflow-wrap:anywhere}
+@media(max-width:1200px){.dhc-graficos-v5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.dhc-graficos-v5{grid-template-columns:1fr}}
+.flag-btn{background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;color:#aeb8c3;font-size:21px;cursor:pointer}.flag-btn.on{color:var(--orange)}.flag-btn:disabled{cursor:not-allowed;opacity:.45}.edit-btn{background:#e8f2fe;color:var(--blue);border:1px solid #c8dcef;padding:5px 8px;border-radius:6px;cursor:pointer}.edit-btn:disabled{opacity:.4;cursor:not-allowed}.grip{cursor:grab;font-size:18px;color:#7b8796;padding:4px}.grip.disabled{color:#ccd3db;cursor:not-allowed}.hint{font-size:11px;color:#718096;margin-top:8px}
+.modal-overlay{position:fixed;inset:0;display:none;z-index:10000;align-items:center;justify-content:center;background:#071c38b8;padding:12px}.modal-overlay.aberto{display:flex}.modal-card{background:white;border-radius:12px;max-width:500px;width:100%;max-height:calc(100% - 10px);overflow-y:auto;box-shadow:0 20px 50px #0004}.modal-head{background:var(--blue);color:white;display:flex;justify-content:space-between;align-items:center;padding:13px 18px}.modal-head h2{font-size:15px;margin:0}.close{background:transparent;color:white;border:0;font-size:24px;cursor:pointer}.modal-body{padding:17px}.modal-body label{display:block;font-weight:700;color:var(--navy);margin:10px 0 5px}.modal-body input,.modal-body textarea{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:10px;font:inherit}.modal-body textarea{min-height:65px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 17px 16px}.save{background:var(--blue);color:white;border:0;border-radius:7px;padding:10px 16px;cursor:pointer;font:700 12px 'Open Sans',sans-serif}.save:disabled{opacity:.5;cursor:wait}.status{color:#66758a;min-height:20px;margin:6px 0}.warning{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:8px;margin:12px 0}
+@media(max-width:920px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:stretch}.toolbar input[type=search]{flex-basis:100%}}
+</style>
+
+<style id="dhc-bandeira-unica-v6">
+/* Mesma bandeira e geometria em Demandas, Incidentes e ITSM.
+   Mantem as regras de negocio de cada modulo sem alterar os handlers. */
+.btn-ponto-atencao, .dhc-acoes-v5 .flag-btn {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:29px!important;width:29px!important;height:25px!important;padding:2px!important;
+ border:1px solid #f97316!important;border-radius:6px!important;
+ color:#ea580c!important;background:#fff!important;font-size:14px!important;
+ line-height:1!important;box-shadow:none!important;margin-left:4px!important;
+ cursor:pointer!important;vertical-align:middle!important;
+}
+.btn-ponto-atencao:hover,.dhc-acoes-v5 .flag-btn:not(:disabled):hover,
+.dhc-acoes-v5 .flag-btn.on {background:#fff7ed!important;}
+.btn-ponto-atencao:disabled,.dhc-acoes-v5 .flag-btn:disabled {
+ display:none!important;cursor:not-allowed!important;
+}
+</style>
+<style>
+[hidden]{display:none!important}
+.teste-auth{margin:16px auto;padding:18px 20px;max-width:700px;border:1px solid var(--line);border-radius:10px}
+.teste-auth h1{margin:0;color:var(--navy);font-size:22px}
+.teste-auth p{margin:8px 0}
+.teste-auth fieldset{display:grid;gap:7px;border:0;padding:0;margin:12px 0}
+.teste-auth input{border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}
+.teste-auth button{justify-self:start;padding:8px 14px;border:1px solid var(--blue);border-radius:7px;background:var(--blue);color:#fff;font:inherit;cursor:pointer}
+#teste-itsm{padding:0 12px}
+</style>
+</head>
+<body>
+<section class="teste-auth" aria-labelledby="teste-login-titulo">
+  <h1 id="teste-login-titulo">Painel Gestão DHC | Teste de login</h1>
+  <p>GitHub Pages · autenticação Firebase · dados fictícios</p>
+  <form id="teste-login" autocomplete="on">
+    <fieldset disabled>
+      <label for="teste-email">E-mail</label>
+      <input id="teste-email" type="email" autocomplete="username" required>
+      <label for="teste-senha">Senha</label>
+      <input id="teste-senha" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </fieldset>
+  </form>
+  <button type="button" id="teste-sair" hidden>Sair</button>
+  <p id="teste-login-status" role="status">Carregando Firebase… Se a mensagem permanecer, o navegador não conseguiu carregar o serviço.</p>
+</section>
+<main id="teste-itsm" hidden>
+<div class="header"><div><h1>Painel Gestão DHC | Teste do ITSM</h1><p>Dados fictícios para validar a publicação no GitHub Pages.</p></div></div>
+<div class="stats" role="group" aria-label="Filtrar chamados pelos cards">
+  <button type="button" class="stat" data-card="" aria-pressed="true" aria-controls="dhc-graficos-v5 tabela-itsm" title="Mostrar todos os chamados dos filtros da tabela"><span class="k" id="k-total-label">ITSM (abertos)</span><span class="v" id="k-total">0</span></button>
+  <button type="button" class="stat" data-card="Incidentes" aria-pressed="false" aria-controls="dhc-graficos-v5 tabela-itsm"><span class="k">Incidentes</span><span class="v" id="k-sus">0</span></button>
+  <button type="button" class="stat" data-card="Projetos" aria-pressed="false" aria-controls="dhc-graficos-v5 tabela-itsm"><span class="k">Projetos</span><span class="v" id="k-proj">0</span></button>
+  <button type="button" class="stat" data-card="Prodesp" aria-pressed="false" aria-controls="dhc-graficos-v5 tabela-itsm"><span class="k">Prodesp</span><span class="v" id="k-prodesp">0</span><span class="grupos-prodesp" id="grupos-prodesp"></span></button>
+  <button type="button" class="stat attention" data-card="Sinalizações" aria-pressed="false" aria-controls="dhc-graficos-v5 tabela-itsm"><span class="k">Sinalizações</span><span class="v" id="k-flag">0</span></button>
+</div>
+<div class="dhc-graficos-v5" id="dhc-graficos-v5" aria-label="Distribuição dos chamados por status, tipo, coordenadoria e pilar"></div>
+<div class="toolbar"><label for="busca">Pesquisar</label><input id="busca" type="search" placeholder="RITM, STRY, DMND, PRJ, descrição, grupo ou ação"><label for="estado">Status</label><select id="estado"><option value="">Abertos</option></select><label for="fase">Grupo</label><select id="fase"><option value="">Todas</option></select><label for="coordenadoria">Coordenadoria</label><select id="coordenadoria"><option value="">Todas</option></select><label><input type="checkbox" id="so-flag"> Apenas sinalizados</label><button id="limpar" type="button">Limpar filtros</button><button id="reset-ordem" type="button" disabled>↺ Ordem de origem</button></div>
+<div class="meta"><span id="contagem">Aguardando dados...</span><span id="auth-status">Permissões em verificação...</span><span id="ordem-status">Ordem de origem</span></div>
+<div class="scroll"><table id="tabela-itsm"><thead><tr><th aria-label="Reordenar">⠿</th><th>Número</th><th>Descrição resumida</th><th>Status ITSM</th><th>Tipo</th><th>Grupo</th><th>Atribuição a</th><th>Prazo</th><th>Ação</th><th>Coordenadoria</th><th>Sprint</th><th>Aberto em</th><th>Abertura original</th><th>Conclusão</th><th>Aberto por</th><th>Ações</th></tr></thead><tbody id="linhas"></tbody></table></div>
+<div class="hint">Demonstração com chamados fictícios para verificar login e publicação.</div>
+<div style="margin:8px 0"><button id="itsm-importar-privado" hidden type="button">Importar nomes e atribuições ITSM (admin)</button><input id="itsm-arquivo-privado" hidden type="file" accept=".json,application/json"><span id="itsm-import-status" role="status"></span></div><div id="mensagem" class="warning" style="display:none" role="alert"></div>
+</main>
+<div class="modal-overlay" id="modal-ficha" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="modal-card"><div class="modal-head"><h2 id="titulo-modal">Editar ITSM</h2><button class="close" type="button" id="fechar" title="Fechar">×</button></div><div class="modal-body"><label for="ed-acao">Ação</label><textarea id="ed-acao" maxlength="250"></textarea><label for="ed-coord">Coordenadoria</label><input id="ed-coord" maxlength="250"><label for="ed-conclusao">Conclusão manual histórica (não exibida na tabela)</label><textarea id="ed-conclusao" maxlength="250"></textarea><label for="ed-sprint">Sprint</label><input id="ed-sprint" maxlength="250"><div id="status-salvar" class="status" role="status"></div></div><div class="modal-actions"><button type="button" class="btn" id="cancelar">Cancelar</button><button type="button" class="save" id="salvar">Salvar no Firebase</button></div></div></div>
+<script>
+// DHC_ITSM_MODULO_V1 / DHC_ITSM_DESCRICAO_V2 / DHC_ITSM_ORIGEM_SPM_V3 / DHC_ITSM_STATUS_V4. O Orquestrador substitui esta linha a cada execucao.
+const DADOS_EMBUTIDOS = {"itsm": [{"numero": "RITM0000001", "grupo": "ITSM - INCIDENTES - Pilar Habilitação", "item": "Incidentes", "estado": "Aberto", "descricao_resumida": "Simulação de atendimento em unidade", "coordenadoria": "CGC", "aberto_em": "2026-01-15T10:00:00", "closed_at": ""}, {"numero": "RITM0000002", "grupo": "ITSM - INCIDENTES - Pilar Fiscalização", "item": "Incidentes", "estado": "Pendente", "descricao_resumida": "Simulação de verificação de cadastro", "coordenadoria": "CEMP", "aberto_em": "2026-01-15T10:00:00", "closed_at": ""}, {"numero": "RITM0000003", "grupo": "ITSM - PROJETOS - Pilar Habilitação", "item": "Projetos", "estado": "Desenvolvimento", "descricao_resumida": "Simulação de melhoria do agendamento", "coordenadoria": "CEMP", "aberto_em": "2026-01-15T10:00:00", "closed_at": ""}, {"numero": "RITM0000004", "grupo": "ITSM - PROJETOS - Pilar Hiperautomação", "item": "Projetos", "estado": "Homologação", "descricao_resumida": "Simulação de validação de integração", "coordenadoria": "CGIB", "aberto_em": "2026-01-15T10:00:00", "closed_at": ""}, {"numero": "RITM0000005", "grupo": "ITSM - PRODESP - Pilar Extração de Dados", "item": "Prodesp", "estado": "Aberto", "descricao_resumida": "Simulação de pedido de dados", "coordenadoria": "CGC", "aberto_em": "2026-01-15T10:00:00", "closed_at": ""}, {"numero": "RITM0000006", "grupo": "ITSM - PRODESP - Suporte Sustentação", "item": "Prodesp", "estado": "Encerrado concluído", "descricao_resumida": "Simulação de chamado concluído", "coordenadoria": "", "aberto_em": "2026-01-15T10:00:00", "closed_at": "2026-01-16T11:00:00"}]};
+window.DADOS_EMBUTIDOS = DADOS_EMBUTIDOS;
+const DADOS = Array.isArray(DADOS_EMBUTIDOS.itsm) ? DADOS_EMBUTIDOS.itsm : [];
+const ITSM_ID = 'itsm';
+let EDICOES = {}, FLAGS = {}, ORDEM_FIREBASE=null, ORDEM_PENDENTE=null, PRONTA_ORDEM=false;
+let ORDEM_SALVANDO=false, FICHA_NUMERO=null, AUTH_EDIT=false, AUTH_FLAG=false, BUSCA='', FASE='', ESTADO='', COORD='', CARD_ATIVO='', EM_DRAG=null;
+function pai(){try{return window.parent&&window.parent!==window?window.parent:null}catch(e){return null}}
+function apiFichas(){const p=pai();return p&&p.DHC_FICHAS}
+function apiFlags(){const p=pai();return p&&p.DHC_ITSM_FLAGS}
+function apiOrdem(){const p=pai();return p&&p.DHC_PILAR_ORDER}
+
+/* DHC_NOMES_PRIVADOS_BANDEIRA_UNICA_V6: nomes nunca embutidos no HTML publico. */
+function dhcNomePrivadoV6(tipo,numero){
+ try{return window.parent?.DHC_ABERTURAS?.nome(tipo,numero)||''}catch(e){return ''}
+}
+function dhcOuvirNomesV6(render){
+ try{const p=window.parent;if(!p||p===window)return;
+ p.addEventListener('dhc-nomes-v6',()=>{try{render()}catch(e){console.warn('Nomes privados:',e)}});
+ }catch(e){}
+}
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dataFmt(s){if(!s)return '—';const p=String(s).split('T');const d=(p[0]||'').split('-');return d.length===3?d[2]+'/'+d[1]+'/'+d[0]+(p[1]?' '+p[1].slice(0,5):''):esc(s)}
+function privado(d,c){try{return pai()?.DHC_ITSM_PRIVADO?.campo(d.numero,c,d.versao_csv_itsm)??'Sincronização pendente'}catch(e){return 'Sincronização pendente'}}
+function valor(d,c){return Object.prototype.hasOwnProperty.call(EDICOES[d.numero]||{},c) ? EDICOES[d.numero][c] : (d[c]||'')}
+function trocarAviso(txt){const e=document.getElementById('mensagem');e.style.display=txt?'':'none';e.textContent=txt||''}
+const ESTADOS_ABERTOS = new Set([
+ 'Aberto','Desenvolvimento','Análise/Refinamento','Pendente','Trabalho em andamento',
+ 'Implantação/Go Live','Validação em produção','Homologação','Testes'
+]);
+function dhcItsmAberto(d){return ESTADOS_ABERTOS.has(d.estado)}
+function estadoExibido(d){return d.estado==='Encerrado concluído'?'Concluído':d.estado}
+function coordDaFonte(d){return Object.prototype.hasOwnProperty.call(d,'coordenadoria')}
+function coordItsm(d){return coordDaFonte(d) ? d.coordenadoria ?? '' : valor(d,'coord_manual')}
+function grupoCoordItsm(d){return String(coordItsm(d)||'').trim()||'Não informado'}
+function atualizarOpcoesCoord(){
+ const select=document.getElementById('coordenadoria');
+ const areas=[...new Set(DADOS.filter(d=>d.estado!=='Encerrado ignorado').map(grupoCoordItsm))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ select.replaceChildren(new Option('Todas',''),...areas.map(v=>new Option(v,v)));
+ if(COORD&&!areas.includes(COORD))COORD='';
+ select.value=COORD;
+}
+function filtrosLimpos(){return !BUSCA&&!FASE&&!ESTADO&&!COORD&&!CARD_ATIVO}
+function temOrdem(){return PRONTA_ORDEM}
+function podeOrdenar(){const a=apiOrdem();return !!(AUTH_EDIT&&a&&a.canEdit&&a.canEdit()&&temOrdem()&&!ORDEM_SALVANDO&&filtrosLimpos())}
+function ordemBase(){const keys=DADOS.map(x=>x.numero);const arr=Array.isArray(ORDEM_PENDENTE)?ORDEM_PENDENTE:ORDEM_FIREBASE; if(!Array.isArray(arr)||!arr.length)return keys;const known=new Set(keys),used=new Set();const out=[];for(const n of arr){if(known.has(n)&&!used.has(n)){out.push(n);used.add(n)}}for(const n of keys){if(!used.has(n))out.push(n)}return out}
+function linhasFiltradas(){
+ const mapa=new Map(DADOS.map(d=>[d.numero,d]));
+ return ordemBase().map(numero=>mapa.get(numero)).filter(d=>{
+  if(!d||d.estado==='Encerrado ignorado')return false;
+  if(ESTADO ? d.estado!==ESTADO : !dhcItsmAberto(d))return false;
+  if(COORD&&grupoCoordItsm(d)!==COORD)return false;
+  if(FASE&&d.grupo!==FASE)return false;
+  if(!BUSCA)return true;
+  return [d.numero,tipoItsm(d),d.grupo,estadoExibido(d),d.estado,d.descricao_resumida,privado(d,'nome'),privado(d,'atribuicao'),d.aberto_em,d.abertura_original,d.numero_origem,d.story_origem,d.demanda_origem,d.prazo,valor(d,'acao'),coordItsm(d),d.closed_at].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(BUSCA))
+ });
+}
+function classeEstado(s){const estado=String(s||'').toLocaleLowerCase('pt-BR');if(/homologa|valida|implanta|opera[cç][aã]o assistida/.test(estado))return 'em-validacao';if(/desenvolvimento|trabalho em andamento/.test(estado))return 'em-execucao';if(/an[aá]lise|refinamento|pendente/.test(estado))return 'em-analise';if(/encerrado|indeferido/.test(estado))return 'encerrado';return ''}
+function agruparItsm(lista,campo){
+ const grupos=new Map();
+ for(const chamado of lista){
+  const chave=String(campo(chamado)||'').trim()||'Não informado';
+  grupos.set(chave,(grupos.get(chave)||0)+1);
+ }
+ return [...grupos].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'));
+}
+function partesGrupoItsm(d){
+ return String(d.grupo||'').trim().split(/\s+[-–—]\s+/);
+}
+function tipoItsm(d){
+ const [prefixo,tipo]=partesGrupoItsm(d);
+ if(prefixo.toLowerCase()==='itsm'){
+  const chave=(tipo||'').toLowerCase();
+  if(chave==='incidentes')return 'Incidentes';
+  if(chave==='projetos')return 'Projetos';
+  if(chave==='prodesp')return 'Prodesp';
+ }
+ return d.item||'Outro';
+}
+function pilarItsm(d){
+ const partes=partesGrupoItsm(d);
+ if(partes[0].toLowerCase()==='itsm')partes.shift();
+ if(/^(incidentes|projetos|prodesp)$/i.test(partes[0]||''))partes.shift();
+ return partes.join(' - ').replace(/^Pilar\s+/i,'');
+}
+function sinalizadoItsm(d){return !!FLAGS[d.numero]?.sinalizado}
+function filtrarPorCard(lista){
+ if(!CARD_ATIVO)return lista;
+ if(CARD_ATIVO==='Sinalizações')return lista.filter(sinalizadoItsm);
+ return lista.filter(d=>tipoItsm(d)===CARD_ATIVO);
+}
+function selecionarCard(card){
+ CARD_ATIVO=card===CARD_ATIVO?'':card;
+ render();
+}
+function dhcGraficoBarrasV5(nome,campo,lista,limite=12){
+ const total=lista.length;
+ const pares=agruparItsm(lista,campo);
+ if(!total)return `<section class="dhc-grafico-v5"><h3>${esc(nome)}</h3><p class="dhc-sem-dados">Nenhum chamado nos filtros atuais.</p></section>`;
+ const max=Math.max(1,...pares.map(p=>p[1]));
+ return `<section class="dhc-grafico-v5"><h3>${esc(nome)}</h3>${pares.slice(0,limite).map(([k,v])=>`<div class="dhc-bar-v5" title="${esc(k+': '+v+' chamado(s)')}"><span>${esc(k)}</span><span class="dhc-bar-track"><span class="dhc-bar-fill" style="display:block;width:${(100*v/max).toFixed(2)}%"></span></span><strong>${v}</strong></div>`).join('')}<p class="dhc-mini-legenda">${total} chamado(s) nos filtros atuais${pares.length>limite?' · mostrando '+limite+' categorias':''}</p></section>`;
+}
+function dhcAtualizarGraficosV5(lista){const alvo=document.getElementById('dhc-graficos-v5');if(!alvo)return;
+ alvo.innerHTML=dhcGraficoBarrasV5('Por Status ITSM',estadoExibido,lista)+dhcGraficoBarrasV5('Por Tipo',tipoItsm,lista)+dhcGraficoBarrasV5('Por Coordenadoria',grupoCoordItsm,lista)+dhcGraficoBarrasV5('Por Pilar',pilarItsm,lista,Infinity);
+}
+function render(){
+ const indicadores=linhasFiltradas();
+ const data=filtrarPorCard(indicadores);
+ const arrastar=podeOrdenar();
+ document.getElementById('linhas').innerHTML=data.map(d=>{const flag=!!(FLAGS[d.numero]&&FLAGS[d.numero].sinalizado);const tipo=tipoItsm(d);const itemClass=tipo==='Projetos'?' project':'';return `<tr data-numero="${esc(d.numero)}"><td>${arrastar?'<span draggable="true" class="grip" title="Arrastar para alterar ordem">⠿</span>':'<span class="grip disabled" title="Ordem protegida">⠿</span>'}</td><td class="number" title="${esc(d.info_origem||'')}">${esc(d.numero)}</td><td class="desc" title="${esc(d.descricao_resumida||'')}">${esc(d.descricao_resumida)||'<span class="muted">—</span>'}</td><td><span class="status-pill ${classeEstado(d.estado)}">${esc(estadoExibido(d))||'—'}</span></td><td><span class="chip${itemClass}">${esc(tipo)}</span></td><td>${esc(d.grupo)||'—'}</td><td>${esc(privado(d,'atribuicao'))||'—'}</td><td>${dataFmt(d.prazo)}</td><td class="act" title="${esc(valor(d,'acao'))}">${esc(valor(d,'acao'))||'<span class="muted">—</span>'}</td><td class="act" title="${esc(coordItsm(d))}">${esc(coordItsm(d))}</td><td>${esc(valor(d,'sprint'))||'—'}</td><td>${dataFmt(d.aberto_em)}</td><td title="${esc(d.fonte_abertura_original||'')}">${dataFmt(d.abertura_original)}</td><td>${dataFmt(d.closed_at)}</td><td>${esc(privado(d,'nome'))||'<span class="muted">—</span>'}</td><td><div class="dhc-acoes-v5"><button class="edit-btn" data-editar="${esc(d.numero)}" ${AUTH_EDIT?'':'disabled'} title="Editar ficha">✎</button><button class="flag-btn${flag?' on':''}" data-flag="${esc(d.numero)}" ${AUTH_FLAG?'':'disabled'} title="${flag?'Remover sinalização':'Sinalizar item'}" aria-label="Sinalização ${esc(d.numero)}">🚩</button></div></td></tr>`}).join('');
+ document.getElementById('k-total-label').textContent=ESTADO?'ITSM no filtro':'ITSM (abertos)';
+ document.getElementById('k-total').textContent=indicadores.length;
+ document.getElementById('k-sus').textContent=indicadores.filter(d=>tipoItsm(d)==='Incidentes').length;
+ document.getElementById('k-proj').textContent=indicadores.filter(d=>tipoItsm(d)==='Projetos').length;
+ const prodesp=indicadores.filter(d=>tipoItsm(d)==='Prodesp');
+ document.getElementById('k-prodesp').textContent=prodesp.length;
+ document.getElementById('grupos-prodesp').textContent=agruparItsm(prodesp,pilarItsm).map(([pilar,total])=>pilar+' ('+total+')').join(' · ');
+ document.getElementById('k-flag').textContent=indicadores.filter(sinalizadoItsm).length;
+ dhcAtualizarGraficosV5(data);
+ document.querySelectorAll('.stats [data-card]').forEach(card=>{
+  card.setAttribute('aria-pressed',String(card.dataset.card===CARD_ATIVO));
+ });
+ document.getElementById('so-flag').checked=CARD_ATIVO==='Sinalizações';
+ document.getElementById('contagem').textContent=`${data.length} de ${DADOS.filter(d=>d.estado!=='Encerrado ignorado').length} registros`;document.getElementById('auth-status').textContent=AUTH_EDIT?'✓ Lápis liberado pelo Firebase':AUTH_FLAG?'✓ Sinalização liberada pelo Firebase':'Consulta (edição restrita)';document.getElementById('ordem-status').textContent=ORDEM_SALVANDO?'Salvando ordem...':ORDEM_FIREBASE&&ORDEM_FIREBASE.length?'Ordem compartilhada (Firebase)':'Ordem de origem';document.getElementById('reset-ordem').disabled=!podeOrdenar()||!ORDEM_FIREBASE||!ORDEM_FIREBASE.length;ajustarAltura();}
+function ajustarAltura(){try{pai()?.postMessage({type:'DHC_RESIZE_MODULE'},'*')}catch(e){}}
+function recalcAuth(){document.getElementById("itsm-importar-privado").hidden=!pai()?.DHC_ITSM_PRIVADO?.canImport();AUTH_EDIT=!!(apiFichas()&&apiFichas().canEdit&&apiFichas().canEdit());AUTH_FLAG=!!(apiFlags()&&apiFlags().canFlag&&apiFlags().canFlag());render()}
+function abrir(num){if(!AUTH_EDIT)return;const d=DADOS.find(x=>x.numero===num);if(!d)return;FICHA_NUMERO=num;document.getElementById('titulo-modal').textContent='Editar ITSM — '+num;for(const [c,id] of [['acao','ed-acao'],['coord_manual','ed-coord'],['conclusao','ed-conclusao'],['sprint','ed-sprint']])document.getElementById(id).value=valor(d,c)||'';const coord=document.getElementById('ed-coord');coord.readOnly=coordDaFonte(d);coord.value=coordItsm(d);document.getElementById('status-salvar').textContent='';document.getElementById('modal-ficha').classList.add('aberto');centralizar();requestAnimationFrame(centralizar);document.getElementById('ed-acao').focus()}
+function fechar(){document.getElementById('modal-ficha').classList.remove('aberto');FICHA_NUMERO=null}
+function centralizar(){const m=document.getElementById('modal-ficha');if(!m.classList.contains('aberto'))return;try{const f=window.frameElement,p=pai();if(!f||!p)return;const r=f.getBoundingClientRect(),alto=p.innerHeight;const inicio=Math.max(0,r.top),fim=Math.min(alto,r.bottom);if(fim<=inicio)return;m.style.position='fixed';m.style.top=Math.round(inicio-r.top)+'px';m.style.bottom='auto';m.style.left='0';m.style.right='0';m.style.height=Math.round(fim-inicio)+'px';}catch(e){}}
+async function salvarFicha(){const api=apiFichas();if(!FICHA_NUMERO||!AUTH_EDIT||!api||!api.save)return;const num=FICHA_NUMERO,btn=document.getElementById('salvar'),label=document.getElementById('status-salvar');const valores={acao:document.getElementById('ed-acao').value||null,conclusao:document.getElementById('ed-conclusao').value||null,sprint:document.getElementById('ed-sprint').value||null};const d=DADOS.find(x=>x.numero===num);const coord=document.getElementById('ed-coord');
+valores.coord_manual=(coordDaFonte(d)?valor(d,'coord_manual'):coord.value)||null;
+btn.disabled=true;label.textContent='Salvando no Firebase...';try{await api.save('itsm',num,valores);EDICOES[num]={...(EDICOES[num]||{}),...valores};label.textContent='✓ Salvo no Firebase';render();setTimeout(()=>{if(FICHA_NUMERO===num)fechar()},550)}catch(e){label.textContent='⚠ Não foi salvo: '+(e.message||e)}finally{btn.disabled=false}}
+async function sinalizar(num){const api=apiFlags();if(!api||!AUTH_FLAG)return;const antes=!!(FLAGS[num]&&FLAGS[num].sinalizado);try{await api.save(num,!antes)}catch(e){alert('Falha ao salvar sinalização: '+(e.message||e));return;}FLAGS[num]={numero:num,sinalizado:!antes};render()}
+async function salvarOrdem(nova){const api=apiOrdem();if(!podeOrdenar()||!api||!api.save)return;const anterior=ORDEM_FIREBASE?ORDEM_FIREBASE.slice():null;ORDEM_PENDENTE=nova.slice();ORDEM_SALVANDO=true;render();try{await api.save('itsm',nova);ORDEM_FIREBASE=nova.length?nova.slice():null;ORDEM_PENDENTE=null;ORDEM_SALVANDO=false;render()}catch(e){ORDEM_FIREBASE=anterior;ORDEM_PENDENTE=null;ORDEM_SALVANDO=false;render();alert('A ordem anterior foi mantida; não foi possível salvar: '+(e.message||e))}}
+function iniciar(){const dados=DADOS.map(d=>d.numero),unique=new Set(dados);if(unique.size!==dados.length){trocarAviso('Foram encontrados números RITM duplicados; ordenação desativada.');return;}for(const [id,campo] of [['estado','estado'],['fase','grupo']]){const el=document.getElementById(id);Array.from(new Set(DADOS.filter(d=>d.estado!=='Encerrado ignorado').map(d=>d[campo]).filter(Boolean))).sort().forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=id==='estado'?estadoExibido({estado:v}):v;el.appendChild(op)})}atualizarOpcoesCoord();document.getElementById('coordenadoria').addEventListener('change',e=>{COORD=e.target.value;render()});document.getElementById('busca').addEventListener('input',e=>{BUSCA=e.target.value.trim().toLocaleLowerCase('pt-BR');render()});document.getElementById('fase').addEventListener('change',e=>{FASE=e.target.value;render()});document.getElementById('estado').addEventListener('change',e=>{ESTADO=e.target.value;render()});document.getElementById('so-flag').addEventListener('change',e=>{
+  selecionarCard(e.target.checked?'Sinalizações':'');
+ });
+ document.querySelectorAll('.stats [data-card]').forEach(card=>{
+  card.addEventListener('click',()=>selecionarCard(card.dataset.card));
+ });
+ document.getElementById('limpar').addEventListener('click',()=>{BUSCA='';FASE='';ESTADO='';COORD='';document.getElementById('coordenadoria').value='';CARD_ATIVO='';document.getElementById('busca').value='';document.getElementById('fase').value='';document.getElementById('estado').value='';render()});document.getElementById('reset-ordem').addEventListener('click',()=>{if(podeOrdenar()&&ORDEM_FIREBASE&&confirm('Voltar à ordem original do CSV do ITSM? Isso não afeta Demandas nem Incidentes.'))salvarOrdem([])});document.getElementById('linhas').addEventListener('click',e=>{const edit=e.target.closest('[data-editar]'),flag=e.target.closest('[data-flag]');if(edit)abrir(edit.dataset.editar);if(flag)sinalizar(flag.dataset.flag)});
+ document.getElementById('linhas').addEventListener('dragstart',e=>{const handle=e.target.closest('.grip[draggable="true"]');if(!handle||!podeOrdenar()){e.preventDefault();return;}EM_DRAG=handle.closest('tr').dataset.numero;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',EM_DRAG);handle.closest('tr').classList.add('moving')});document.getElementById('linhas').addEventListener('dragover',e=>{if(!EM_DRAG||!podeOrdenar())return;const row=e.target.closest('tr[data-numero]');if(!row)return;e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drop-target')});document.getElementById('linhas').addEventListener('dragleave',e=>{e.target.closest('tr[data-numero]')?.classList.remove('drop-target')});document.getElementById('linhas').addEventListener('drop',e=>{e.preventDefault();const row=e.target.closest('tr[data-numero]'),alvo=row?.dataset.numero;const antigo=EM_DRAG;EM_DRAG=null;if(!podeOrdenar()||!alvo||!antigo||alvo===antigo){render();return;}const arr=ordemBase().slice(),from=arr.indexOf(antigo),to=arr.indexOf(alvo);if(from<0||to<0){render();return;}arr.splice(from,1);arr.splice(to,0,antigo);salvarOrdem(arr)});document.getElementById('linhas').addEventListener('dragend',()=>{EM_DRAG=null;render()});
+ document.getElementById('fechar').addEventListener('click',fechar);document.getElementById('cancelar').addEventListener('click',fechar);document.getElementById('salvar').addEventListener('click',salvarFicha);document.getElementById('modal-ficha').addEventListener('click',e=>{if(e.target.id==='modal-ficha')fechar()});document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});try{pai()?.addEventListener('scroll',centralizar,{passive:true});pai()?.addEventListener('resize',centralizar,{passive:true});pai()?.addEventListener('dhc-auth-ready',recalcAuth)}catch(e){}
+ let fichaListener=false,flagListener=false,ordemListener=false;function conectar(){const fichas=apiFichas(),flags=apiFlags(),ordem=apiOrdem();recalcAuth();if(!fichaListener&&fichas&&fichas.listen){fichaListener=true;fichas.listen('itsm',map=>{EDICOES=map||{};atualizarOpcoesCoord();render()},e=>{trocarAviso('Não foi possível ler as fichas ITSM no Firebase: '+(e.message||e))})}if(!flagListener&&flags&&flags.listen){flagListener=true;flags.listen(map=>{FLAGS=map||{};render()},e=>{trocarAviso('Não foi possível carregar as bandeirinhas ITSM: '+(e.message||e))})}if(!ordemListener&&ordem&&ordem.listen){ordemListener=true;ordem.listen('itsm',arr=>{ORDEM_FIREBASE=Array.isArray(arr)&&arr.length?arr.slice():null;PRONTA_ORDEM=true;render()},e=>{PRONTA_ORDEM=false;trocarAviso('Ordem editável indisponível; mantendo a ordem de origem.');render()})}if(!fichaListener||!flagListener||!ordemListener)setTimeout(conectar,350)}setTimeout(conectar,60);render();}
+document.getElementById('itsm-importar-privado').onclick=()=>document.getElementById('itsm-arquivo-privado').click();
+document.getElementById('itsm-arquivo-privado').onchange=async e=>{const f=e.target.files[0],status=document.getElementById('itsm-import-status');if(!f)return;try{const obj=JSON.parse(await f.text());const mapa=new Map(DADOS.map(d=>[d.numero,d.versao_csv_itsm]));if(!Array.isArray(obj.itsm_privado)||obj.itsm_privado.length!==mapa.size||obj.itsm_privado.some(d=>mapa.get(d.numero)!==d.versao))throw new Error('Arquivo privado de outra rodada do ITSM.');status.textContent=' Importando...';const n=await pai().DHC_ITSM_PRIVADO.importar(obj);status.textContent=' '+n+' registros privados importados.';}catch(err){status.textContent=' Falha: '+err.message;}finally{e.target.value='';}};
+iniciar();
+</script>
+<script id="dhc-ouvir-nomes-v6">dhcOuvirNomesV6(()=>render());</script>
+<!-- DHC_NOMES_PRIVADOS_BANDEIRA_UNICA_V6 -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+  initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+const form = document.getElementById('teste-login');
+const campos = form.querySelector('fieldset');
+const email = document.getElementById('teste-email');
+const senha = document.getElementById('teste-senha');
+const sair = document.getElementById('teste-sair');
+const status = document.getElementById('teste-login-status');
+const ITSM = document.getElementById('teste-itsm');
+const hospedagemCerta = location.origin === 'https://venturavj.github.io'
+  && location.pathname.replace(/\/$/, '').replace(/\/index\.html$/, '') === '/painel-dhc-teste';
+
+const mensagens = {
+  'auth/invalid-credential': 'E-mail ou senha não reconhecidos pelo Firebase.',
+  'auth/user-disabled': 'A conta está desativada no Firebase.',
+  'auth/unauthorized-domain': 'O Firebase recusou este endereço. Confira os domínios autorizados.',
+  'auth/app-not-authorized': 'A configuração do Firebase não autorizou este endereço.',
+  'auth/network-request-failed': 'Falha de conexão ao Firebase. Tente novamente.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde antes de tentar novamente.'
+};
+
+if (hospedagemCerta) {
+  const auth = initializeAuth(initializeApp({
+    apiKey: "AIzaSyAq4hervUzZz9CkBUp6bZ6l4YW1UgnsXIQ",
+    authDomain: "painel-dhc.firebaseapp.com",
+    projectId: "painel-dhc",
+    storageBucket: "painel-dhc.firebasestorage.app",
+    messagingSenderId: "1058266718412",
+    appId: "1:1058266718412:web:6c98c2f99f26cad9dd6269"
+  }), {
+    persistence: inMemoryPersistence
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    campos.disabled = true;
+    status.textContent = 'Validando a conta no Firebase…';
+    try {
+      await signInWithEmailAndPassword(auth, email.value.trim(), senha.value);
+      form.reset();
+      form.hidden = true;
+      sair.hidden = false;
+      ITSM.hidden = false;
+      status.textContent = 'Login confirmado pelo Firebase. A tela abaixo usa chamados fictícios.';
+      sair.focus();
+    } catch (erro) {
+      status.textContent = mensagens[erro.code] || 'Falha no teste de login (' + (erro.code || 'erro desconhecido') + ').';
+    } finally {
+      senha.value = '';
+      campos.disabled = false;
+    }
+  });
+  sair.addEventListener('click', async () => {
+    sair.disabled = true;
+    try {
+      await signOut(auth);
+      ITSM.hidden = true;
+      sair.hidden = true;
+      form.hidden = false;
+      status.textContent = 'Sessão de teste encerrada.';
+      email.focus();
+    } catch {
+      status.textContent = 'Falha ao encerrar a sessão. Tente novamente.';
+    } finally {
+      sair.disabled = false;
+    }
+  });
+  campos.disabled = false;
+  status.textContent = 'Use a mesma conta do Painel Gestão DHC.';
+} else {
+  status.textContent = 'Abra o endereço do teste no GitHub Pages para habilitar o formulário.';
+}
+</script>
+</body></html>
